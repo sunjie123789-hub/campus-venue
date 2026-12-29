@@ -1,0 +1,15 @@
+server:
+  address: 127.0.0.1
+  port: 8080
+spring:
+  application:
+    name: campus-venue
+  datasource:
+    url: ${DB_URL:jdbc:mysql://127.0.0.1:3306/campus_demo?serverTimezone=Asia/Shanghai}
+    username: ${DB_USER:campus}
+    password: ${DB_PASSWORD:}
+  flyway:
+    enabled: ${RUN_MIGRATIONS:false}
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true

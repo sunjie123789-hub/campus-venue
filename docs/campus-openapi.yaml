@@ -1,0 +1,4148 @@
+openapi: 3.0.3
+info:
+  title: 校园场馆预约系统
+  version: 1.0.0
+  description: 北京时间，ID 为字符串。先获取 CSRF，再携带同一会话提交。示例地址须按环境调整。
+servers:
+- url: http://localhost:8080/api
+  description: 本地开发约定
+paths:
+  /auth/csrf:
+    get:
+      tags:
+      - 登录与身份
+      summary: 获取防伪令牌
+      operationId: op001
+      description: 访问范围为公开
+      security: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Csrf'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /auth/register:
+    post:
+      tags:
+      - 登录与身份
+      summary: 激活并注册
+      operationId: op002
+      description: 访问范围为公开
+      security:
+      - CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop002'
+  /auth/login:
+    post:
+      tags:
+      - 登录与身份
+      summary: 账号密码登录
+      operationId: op003
+      description: 访问范围为公开
+      security:
+      - CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop003'
+  /auth/reset:
+    post:
+      tags:
+      - 登录与身份
+      summary: 使用一次性重置码
+      operationId: op004
+      description: 访问范围为公开
+      security:
+      - CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop004'
+  /auth/logout:
+    post:
+      tags:
+      - 登录与身份
+      summary: 退出并清除会话
+      operationId: op005
+      description: 访问范围为已登录
+      security:
+      - Session: []
+        CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /me:
+    get:
+      tags:
+      - 登录与身份
+      summary: 我的资料与授权
+      operationId: op006
+      description: 访问范围为已登录
+      security:
+      - Session: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Profile'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /me/password:
+    put:
+      tags:
+      - 登录与身份
+      summary: 校验原密码并改密
+      operationId: op007
+      description: 访问范围为已登录
+      security:
+      - Session: []
+        CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop007'
+  /venues:
+    get:
+      tags:
+      - 场馆与日历
+      summary: 分页浏览启用场馆
+      operationId: op008
+      description: 访问范围为学生
+      security:
+      - Session: []
+      parameters:
+      - name: category
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Category'
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VenuePage'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /venues/{id}:
+    get:
+      tags:
+      - 场馆与日历
+      summary: 场馆详情
+      operationId: op009
+      description: 访问范围为学生
+      security:
+      - Session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /venues/{id}/announcements:
+    get:
+      tags:
+      - 场馆与日历
+      summary: 生效公告
+      operationId: op010
+      description: 访问范围为学生
+      security:
+      - Session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notice'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /venues/{id}/rules:
+    get:
+      tags:
+      - 场馆与日历
+      summary: 开放时间和例外
+      operationId: op011
+      description: 访问范围为学生
+      security:
+      - Session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Rule'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /venues/{id}/slots:
+    get:
+      tags:
+      - 场馆与日历
+      summary: 日历及座位图
+      operationId: op012
+      description: 访问范围为学生
+      security:
+      - Session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      - name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: nearWindow
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: hasSocket
+        in: query
+        required: false
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Calendar'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /booking-policy:
+    get:
+      tags:
+      - 场馆与日历
+      summary: 当前预约限制
+      operationId: op013
+      description: 访问范围为学生
+      security:
+      - Session: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Policy'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /reservations:
+    post:
+      tags:
+      - 预约与消息
+      summary: 提交预约
+      operationId: op014
+      description: 访问范围为学生
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop014'
+  /me/reservations:
+    get:
+      tags:
+      - 预约与消息
+      summary: 我的预约
+      operationId: op015
+      description: 访问范围为学生
+      security:
+      - Session: []
+      parameters:
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Status'
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderPage'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /me/reservations/{id}:
+    get:
+      tags:
+      - 预约与消息
+      summary: 预约详情
+      operationId: op016
+      description: 访问范围为学生
+      security:
+      - Session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /reservations/{id}/cancel:
+    post:
+      tags:
+      - 预约与消息
+      summary: 本人取消
+      operationId: op017
+      description: 访问范围为学生
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop017'
+  /me/messages:
+    get:
+      tags:
+      - 预约与消息
+      summary: 消息和未读数
+      operationId: op018
+      description: 访问范围为学生
+      security:
+      - Session: []
+      parameters:
+      - name: unreadOnly
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageList'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /me/messages/{id}/read:
+    put:
+      tags:
+      - 预约与消息
+      summary: 标记已读
+      operationId: op019
+      description: 访问范围为学生
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /admin/venues:
+    get:
+      tags:
+      - 场馆维护
+      summary: 管理范围内场馆
+      operationId: op020
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+      parameters:
+      - name: enabled
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: category
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Category'
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VenuePage'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+    post:
+      tags:
+      - 场馆维护
+      summary: 新增场馆并绑定创建人
+      operationId: op021
+      description: 访问范围为管理员
+      security:
+      - Session: []
+        CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VenueInput'
+  /admin/venues/{id}:
+    put:
+      tags:
+      - 场馆维护
+      summary: 更新场馆资料
+      operationId: op022
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Venue'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VenueInput'
+  /admin/venues/{id}/enabled:
+    put:
+      tags:
+      - 场馆维护
+      summary: 停用或恢复场馆
+      operationId: op023
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop023'
+  /admin/venues/{id}/resources:
+    get:
+      tags:
+      - 场馆维护
+      summary: 列出全部资源
+      operationId: op024
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Resource'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+    post:
+      tags:
+      - 场馆维护
+      summary: 批量新增资源
+      operationId: op025
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Resource'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop025'
+  /admin/resources/{id}:
+    put:
+      tags:
+      - 场馆维护
+      summary: 修改资源属性
+      operationId: op026
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResourceInput'
+  /admin/resources/{id}/enabled:
+    put:
+      tags:
+      - 场馆维护
+      summary: 停用或恢复资源
+      operationId: op027
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop027'
+  /admin/venues/{id}/announcements:
+    get:
+      tags:
+      - 场馆维护
+      summary: 查询公告
+      operationId: op028
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Notice'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+    post:
+      tags:
+      - 场馆维护
+      summary: 发布公告
+      operationId: op029
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notice'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop029'
+  /admin/announcements/{id}:
+    put:
+      tags:
+      - 场馆维护
+      summary: 修改公告
+      operationId: op030
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notice'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop030'
+  /admin/announcements/{id}/withdraw:
+    post:
+      tags:
+      - 场馆维护
+      summary: 撤回公告
+      operationId: op031
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /admin/venues/{id}/rules:
+    get:
+      tags:
+      - 开放与检修
+      summary: 读取周规则与指定日期例外
+      operationId: op032
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Rule'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /admin/rules/preview:
+    post:
+      tags:
+      - 开放与检修
+      summary: 预览规则替换影响
+      operationId: op033
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RuleImpact'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop033'
+  /admin/rules:
+    put:
+      tags:
+      - 开放与检修
+      summary: 批量替换开放规则
+      operationId: op034
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop034'
+  /admin/venues/{id}/slots:
+    get:
+      tags:
+      - 开放与检修
+      summary: 管理端时段和检修详情
+      operationId: op035
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      - name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ManagedSlot'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /admin/maintenance/lock:
+    post:
+      tags:
+      - 开放与检修
+      summary: 普通锁定，冲突则整批拒绝
+      operationId: op036
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop036'
+  /admin/maintenance/unlock:
+    post:
+      tags:
+      - 开放与检修
+      summary: 解除检修标记
+      operationId: op037
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop037'
+  /admin/maintenance/preview:
+    post:
+      tags:
+      - 开放与检修
+      summary: 紧急检修预览
+      operationId: op038
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Preview'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop038'
+  /admin/maintenance/confirm:
+    post:
+      tags:
+      - 开放与检修
+      summary: 确认紧急取消及锁定
+      operationId: op039
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop039'
+  /admin/reservations:
+    get:
+      tags:
+      - 审核与统计
+      summary: 预约记录查询
+      operationId: op040
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+      parameters:
+      - name: venueId
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Status'
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrderPage'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /admin/reservations/{id}:
+    get:
+      tags:
+      - 审核与统计
+      summary: 审核详情
+      operationId: op041
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrder'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /admin/reservations/{id}/review:
+    post:
+      tags:
+      - 审核与统计
+      summary: 审核预约
+      operationId: op042
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrder'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop042'
+  /admin/reservations/{id}/cancel:
+    post:
+      tags:
+      - 审核与统计
+      summary: 管理员紧急取消
+      operationId: op043
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrder'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop043'
+  /admin/board:
+    get:
+      tags:
+      - 审核与统计
+      summary: 全馆日看板
+      operationId: op044
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+      parameters:
+      - name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: venueId
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Cell'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /admin/statistics:
+    get:
+      tags:
+      - 审核与统计
+      summary: 总量和各馆柱状图
+      operationId: op045
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+      parameters:
+      - name: venueId
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Status'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Stats'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /admin/export:
+    get:
+      tags:
+      - 审核与统计
+      summary: 导出全部匹配记录（P2）
+      operationId: op046
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+      parameters:
+      - name: venueId
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Status'
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /admin/audit-logs:
+    get:
+      tags:
+      - 审核与统计
+      summary: 查询权限内日志
+      operationId: op047
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+      parameters:
+      - name: venueId
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      - name: actorId
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      - name: action
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 64
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogPage'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /admin/students:
+    get:
+      tags:
+      - 学生管理与规则
+      summary: 学生名单与账号状态
+      operationId: op048
+      description: 访问范围为STUDENT_MANAGE
+      security:
+      - Session: []
+      parameters:
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 100
+      - name: enabled
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 1000000
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentViewPage'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+    post:
+      tags:
+      - 学生管理与规则
+      summary: 录入学生名单
+      operationId: op049
+      description: 访问范围为STUDENT_MANAGE
+      security:
+      - Session: []
+        CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentView'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Student'
+  /admin/students/{studentNo}/activation-code:
+    post:
+      tags:
+      - 学生管理与规则
+      summary: 签发或重发激活码
+      operationId: op050
+      description: 访问范围为STUDENT_MANAGE
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: studentNo
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 32
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Credential'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /admin/students/{studentNo}/enabled:
+    put:
+      tags:
+      - 学生管理与规则
+      summary: 禁用或恢复账号
+      operationId: op051
+      description: 访问范围为STUDENT_MANAGE
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: studentNo
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 32
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop051'
+  /admin/students/{studentNo}/reset-code:
+    post:
+      tags:
+      - 学生管理与规则
+      summary: 核验身份后签发重置码
+      operationId: op052
+      description: 访问范围为PASSWORD_RESET
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: studentNo
+        in: path
+        required: true
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 32
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Credential'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /admin/policy:
+    get:
+      tags:
+      - 学生管理与规则
+      summary: 读取全校规则
+      operationId: op053
+      description: 访问范围为POLICY_EDIT
+      security:
+      - Session: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Policy'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+    put:
+      tags:
+      - 学生管理与规则
+      summary: 发布新规则版本
+      operationId: op054
+      description: 访问范围为POLICY_EDIT
+      security:
+      - Session: []
+        CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Policy'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop054'
+  /assistant/turns:
+    post:
+      tags:
+      - 智能助手 P1
+      summary: 追加条件或澄清
+      operationId: op055
+      description: 访问范围为学生
+      security:
+      - Session: []
+        CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Turn'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop055'
+  /assistant/recommendations:
+    get:
+      tags:
+      - 智能助手 P1
+      summary: 最多三个推荐
+      operationId: op056
+      description: 访问范围为学生
+      security:
+      - Session: []
+      parameters:
+      - name: date
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+      - name: startHour
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 23
+      - name: endHour
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 24
+      - name: venueId
+        in: query
+        required: false
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      - name: kind
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Kind'
+      - name: nearWindow
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: hasSocket
+        in: query
+        required: false
+        schema:
+          type: boolean
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Candidate'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /assistant/drafts:
+    post:
+      tags:
+      - 智能助手 P1
+      summary: 生成确认卡片
+      operationId: op057
+      description: 访问范围为学生
+      security:
+      - Session: []
+        CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Draft'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Inputop057'
+  /assistant/drafts/{id}/confirm:
+    post:
+      tags:
+      - 智能助手 P1
+      summary: 本人点击确认后提交
+      operationId: op058
+      description: 访问范围为学生
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /assistant/context:
+    delete:
+      tags:
+      - 智能助手 P1
+      summary: 清空条件并使旧草稿失效
+      operationId: op059
+      description: 访问范围为学生
+      security:
+      - Session: []
+        CSRF: []
+      parameters: []
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ack'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+  /admin/venues/{id}/cover:
+    post:
+      tags:
+      - 场馆维护
+      summary: 上传场馆封面（P2）
+      operationId: op060
+      description: 访问范围为授权馆
+      security:
+      - Session: []
+        CSRF: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+      responses:
+        '200':
+          description: 成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cover'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '429':
+          $ref: '#/components/responses/E429'
+        '500':
+          $ref: '#/components/responses/E500'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+              - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: JPEG 或 PNG，最多 5 MB
+components:
+  securitySchemes:
+    Session:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+    CSRF:
+      type: apiKey
+      in: header
+      name: X-CSRF-TOKEN
+  schemas:
+    Status:
+      type: string
+      enum:
+      - PENDING
+      - APPROVED
+      - REJECTED
+      - CANCELLED
+    Category:
+      type: string
+      enum:
+      - LIBRARY
+      - STUDY
+      - EXAM
+      - BADMINTON
+      - OTHER
+    Kind:
+      type: string
+      enum:
+      - SEAT
+      - COURT
+      - ROOM
+    Grant:
+      type: string
+      enum:
+      - STUDENT_MANAGE
+      - PASSWORD_RESET
+      - POLICY_EDIT
+    Password:
+      type: string
+      format: password
+      minLength: 8
+      maxLength: 64
+      writeOnly: true
+      description: UTF-8 不超过72字节
+    Username:
+      type: string
+      pattern: ^[a-zA-Z0-9_]{4,32}$
+    Error:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        requestId:
+          type: string
+      required:
+      - code
+      - message
+      - requestId
+    Ack:
+      type: object
+      additionalProperties: false
+      properties:
+        success:
+          type: boolean
+      required:
+      - success
+    Csrf:
+      type: object
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+      required:
+      - token
+    Profile:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        username:
+          $ref: '#/components/schemas/Username'
+        role:
+          type: string
+          enum:
+          - STUDENT
+          - ADMIN
+        studentNo:
+          type: string
+          minLength: 1
+          maxLength: 32
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 60
+        college:
+          type: string
+          minLength: 1
+          maxLength: 100
+        className:
+          type: string
+          minLength: 1
+          maxLength: 100
+        grants:
+          type: array
+          items:
+            $ref: '#/components/schemas/Grant'
+        venueIds:
+          type: array
+          items:
+            type: string
+            pattern: ^[1-9][0-9]{0,18}$
+      required:
+      - id
+      - username
+      - role
+      - grants
+      - venueIds
+    Student:
+      type: object
+      additionalProperties: false
+      properties:
+        studentNo:
+          type: string
+          minLength: 1
+          maxLength: 32
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 60
+        college:
+          type: string
+          minLength: 1
+          maxLength: 100
+        className:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - studentNo
+      - fullName
+      - college
+      - className
+    StudentView:
+      type: object
+      additionalProperties: false
+      properties:
+        studentNo:
+          type: string
+          minLength: 1
+          maxLength: 32
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 60
+        college:
+          type: string
+          minLength: 1
+          maxLength: 100
+        className:
+          type: string
+          minLength: 1
+          maxLength: 100
+        userId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        username:
+          $ref: '#/components/schemas/Username'
+        enabled:
+          type: boolean
+      required:
+      - studentNo
+      - fullName
+      - college
+      - className
+    Credential:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+      - code
+      - expiresAt
+    VenueInput:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+        category:
+          $ref: '#/components/schemas/Category'
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        description:
+          type: string
+        coverUrl:
+          type: string
+          minLength: 1
+          maxLength: 512
+        location:
+          type: string
+          minLength: 1
+          maxLength: 160
+        floorLabel:
+          type: string
+          minLength: 1
+          maxLength: 30
+        facilities:
+          type: string
+          minLength: 1
+          maxLength: 255
+        contact:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - name
+      - category
+      - capacity
+    Venue:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        enabled:
+          type: boolean
+        revision:
+          type: integer
+          minimum: 0
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+          pattern: \S
+        category:
+          $ref: '#/components/schemas/Category'
+        capacity:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        description:
+          type: string
+        coverUrl:
+          type: string
+          minLength: 1
+          maxLength: 512
+        location:
+          type: string
+          minLength: 1
+          maxLength: 160
+        floorLabel:
+          type: string
+          minLength: 1
+          maxLength: 30
+        facilities:
+          type: string
+          minLength: 1
+          maxLength: 255
+        contact:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - id
+      - enabled
+      - revision
+      - name
+      - category
+      - capacity
+    ResourceInput:
+      type: object
+      additionalProperties: false
+      properties:
+        code:
+          type: string
+          minLength: 1
+          maxLength: 32
+        kind:
+          $ref: '#/components/schemas/Kind'
+        nearWindow:
+          type: boolean
+        hasSocket:
+          type: boolean
+        rowNo:
+          type: integer
+          minimum: 1
+          maximum: 10000
+        colNo:
+          type: integer
+          minimum: 1
+          maximum: 10000
+      required:
+      - code
+      - kind
+      - nearWindow
+      - hasSocket
+      oneOf:
+      - required:
+        - rowNo
+        - colNo
+      - not:
+          anyOf:
+          - required:
+            - rowNo
+          - required:
+            - colNo
+    Resource:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        venueId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        enabled:
+          type: boolean
+        code:
+          type: string
+          minLength: 1
+          maxLength: 32
+        kind:
+          $ref: '#/components/schemas/Kind'
+        nearWindow:
+          type: boolean
+        hasSocket:
+          type: boolean
+        rowNo:
+          type: integer
+          minimum: 1
+          maximum: 10000
+        colNo:
+          type: integer
+          minimum: 1
+          maximum: 10000
+      required:
+      - id
+      - venueId
+      - enabled
+      - code
+      - kind
+      - nearWindow
+      - hasSocket
+      oneOf:
+      - required:
+        - rowNo
+        - colNo
+      - not:
+          anyOf:
+          - required:
+            - rowNo
+          - required:
+            - colNo
+    Notice:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        venueId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        withdrawn:
+          type: boolean
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        body:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - venueId
+      - withdrawn
+      - title
+      - body
+      - startsAt
+      - endsAt
+    Rule:
+      type: object
+      additionalProperties: false
+      properties:
+        isoDay:
+          type: integer
+          minimum: 1
+          maximum: 7
+        specialDate:
+          type: string
+          format: date
+        closed:
+          type: boolean
+        openHour:
+          type: integer
+          minimum: 0
+          maximum: 23
+        closeHour:
+          type: integer
+          minimum: 1
+          maximum: 24
+      required:
+      - closed
+      oneOf:
+      - required:
+        - specialDate
+      - required:
+        - isoDay
+      allOf:
+      - oneOf:
+        - properties:
+            closed:
+              enum:
+              - true
+          not:
+            anyOf:
+            - required:
+              - openHour
+            - required:
+              - closeHour
+        - properties:
+            closed:
+              enum:
+              - false
+          required:
+          - openHour
+          - closeHour
+    Slot:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        resourceId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        resourceCode:
+          type: string
+          minLength: 1
+          maxLength: 32
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        physicalState:
+          type: string
+          enum:
+          - FREE
+          - OCCUPIED
+          - LOCKED
+          - CLOSED
+          - STARTED
+        bookable:
+          type: boolean
+        blockedReason:
+          type: string
+      required:
+      - id
+      - resourceId
+      - resourceCode
+      - startsAt
+      - endsAt
+      - physicalState
+      - bookable
+    Calendar:
+      type: object
+      additionalProperties: false
+      properties:
+        date:
+          type: string
+          format: date
+        resources:
+          type: array
+          items:
+            $ref: '#/components/schemas/Resource'
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/Slot'
+      required:
+      - date
+      - resources
+      - slots
+    LockTarget:
+      type: object
+      additionalProperties: false
+      properties:
+        venueId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        date:
+          type: string
+          format: date
+        startHour:
+          type: integer
+          minimum: 0
+          maximum: 23
+        endHour:
+          type: integer
+          minimum: 1
+          maximum: 24
+        resourceIds:
+          type: array
+          items:
+            type: string
+            pattern: ^[1-9][0-9]{0,18}$
+          minItems: 1
+      required:
+      - venueId
+      - date
+      - startHour
+      - endHour
+    Preview:
+      type: object
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        affectedOrders:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        slotCount:
+          type: integer
+          minimum: 0
+      required:
+      - token
+      - expiresAt
+      - affectedOrders
+      - slotCount
+    Order:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        venueId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        venueName:
+          type: string
+        resourceCode:
+          type: string
+          minLength: 1
+          maxLength: 32
+        slotId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        purpose:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: \S
+        status:
+          $ref: '#/components/schemas/Status'
+        version:
+          type: integer
+          minimum: 0
+        createdAt:
+          type: string
+          format: date-time
+        cancelDeadline:
+          type: string
+          format: date-time
+        canCancel:
+          type: boolean
+        reviewedAt:
+          type: string
+          format: date-time
+        rejectReason:
+          type: string
+          minLength: 1
+          maxLength: 200
+        cancelledAt:
+          type: string
+          format: date-time
+        cancelledBy:
+          type: string
+          enum:
+          - STUDENT
+          - ADMIN
+        cancelReason:
+          type: string
+          minLength: 1
+          maxLength: 200
+      required:
+      - id
+      - venueId
+      - venueName
+      - resourceCode
+      - slotId
+      - startsAt
+      - endsAt
+      - purpose
+      - status
+      - version
+      - createdAt
+      - cancelDeadline
+      - canCancel
+    AdminOrder:
+      type: object
+      additionalProperties: false
+      properties:
+        order:
+          $ref: '#/components/schemas/Order'
+        studentNo:
+          type: string
+          minLength: 1
+          maxLength: 32
+        fullName:
+          type: string
+          minLength: 1
+          maxLength: 60
+        moderation:
+          type: string
+          enum:
+          - PASS
+          - MANUAL
+          - VERIFIED
+        source:
+          type: string
+          enum:
+          - WEB
+          - AI
+      required:
+      - order
+      - studentNo
+      - fullName
+      - moderation
+      - source
+    Message:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        orderId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        kind:
+          type: string
+          enum:
+          - APPROVED
+          - REJECTED
+          - ADMIN_CANCEL
+        body:
+          type: string
+          minLength: 1
+          maxLength: 500
+        createdAt:
+          type: string
+          format: date-time
+        readAt:
+          type: string
+          format: date-time
+        venueName:
+          type: string
+        resourceCode:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - orderId
+      - kind
+      - body
+      - createdAt
+      - venueName
+      - resourceCode
+      - startsAt
+    MessageList:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Message'
+        unread:
+          type: integer
+          minimum: 0
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - unread
+      - total
+      - page
+      - size
+    Cell:
+      type: object
+      additionalProperties: false
+      properties:
+        venueId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        startsAt:
+          type: string
+          format: date-time
+        total:
+          type: integer
+          minimum: 0
+        pending:
+          type: integer
+          minimum: 0
+        approved:
+          type: integer
+          minimum: 0
+        locked:
+          type: integer
+          minimum: 0
+        free:
+          type: integer
+          minimum: 0
+        unavailable:
+          type: integer
+          minimum: 0
+      required:
+      - venueId
+      - startsAt
+      - total
+      - pending
+      - approved
+      - locked
+      - free
+      - unavailable
+    VenueCount:
+      type: object
+      additionalProperties: false
+      properties:
+        venueId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        name:
+          type: string
+          pattern: \S
+        count:
+          type: integer
+          minimum: 0
+      required:
+      - venueId
+      - name
+      - count
+    Stats:
+      type: object
+      additionalProperties: false
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        venues:
+          type: array
+          items:
+            $ref: '#/components/schemas/VenueCount'
+      required:
+      - total
+      - venues
+    Log:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        actorId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        venueId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        action:
+          type: string
+        objectType:
+          type: string
+        objectId:
+          type: string
+        outcome:
+          type: string
+        traceId:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - action
+      - objectType
+      - objectId
+      - outcome
+      - traceId
+      - createdAt
+    Policy:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        windowDays:
+          type: integer
+          minimum: 1
+          maximum: 30
+        dailyHours:
+          type: integer
+          minimum: 1
+          maximum: 24
+        pendingLimit:
+          type: integer
+          minimum: 1
+          maximum: 30
+        cancelMinutes:
+          type: integer
+          minimum: 1
+          maximum: 1440
+      required:
+      - version
+      - windowDays
+      - dailyHours
+      - pendingLimit
+      - cancelMinutes
+    Filters:
+      type: object
+      additionalProperties: false
+      properties:
+        date:
+          type: string
+          format: date
+        startHour:
+          type: integer
+          minimum: 0
+          maximum: 23
+        endHour:
+          type: integer
+          minimum: 1
+          maximum: 24
+        venueId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        kind:
+          $ref: '#/components/schemas/Kind'
+        nearWindow:
+          type: boolean
+        hasSocket:
+          type: boolean
+    Candidate:
+      type: object
+      additionalProperties: false
+      properties:
+        slotId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        venueName:
+          type: string
+        resourceCode:
+          type: string
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+        reason:
+          type: string
+          pattern: \S
+      required:
+      - slotId
+      - venueName
+      - resourceCode
+      - startsAt
+      - endsAt
+      - reason
+    Turn:
+      type: object
+      additionalProperties: false
+      properties:
+        revision:
+          type: integer
+          minimum: 0
+        state:
+          type: string
+          enum:
+          - CLARIFY
+          - RESULTS
+          - EMPTY
+          - FALLBACK
+        message:
+          type: string
+        filters:
+          $ref: '#/components/schemas/Filters'
+        candidates:
+          type: array
+          items:
+            $ref: '#/components/schemas/Candidate'
+      required:
+      - revision
+      - state
+      - message
+      - filters
+      - candidates
+    Draft:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        revision:
+          type: integer
+          minimum: 0
+        selection:
+          $ref: '#/components/schemas/Candidate'
+        purpose:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: \S
+        cancelDeadline:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+      - id
+      - revision
+      - selection
+      - purpose
+      - cancelDeadline
+      - expiresAt
+    Inputop002:
+      type: object
+      additionalProperties: false
+      properties:
+        studentNo:
+          type: string
+          minLength: 1
+          maxLength: 32
+        code:
+          type: string
+          minLength: 1
+          maxLength: 128
+        username:
+          $ref: '#/components/schemas/Username'
+        password:
+          $ref: '#/components/schemas/Password'
+      required:
+      - studentNo
+      - code
+      - username
+      - password
+    Inputop003:
+      type: object
+      additionalProperties: false
+      properties:
+        username:
+          $ref: '#/components/schemas/Username'
+        password:
+          $ref: '#/components/schemas/Password'
+      required:
+      - username
+      - password
+    Inputop004:
+      type: object
+      additionalProperties: false
+      properties:
+        studentNo:
+          type: string
+          minLength: 1
+          maxLength: 32
+        code:
+          type: string
+          minLength: 1
+          maxLength: 128
+        newPassword:
+          $ref: '#/components/schemas/Password'
+      required:
+      - studentNo
+      - code
+      - newPassword
+    Inputop007:
+      type: object
+      additionalProperties: false
+      properties:
+        oldPassword:
+          $ref: '#/components/schemas/Password'
+        newPassword:
+          $ref: '#/components/schemas/Password'
+      required:
+      - oldPassword
+      - newPassword
+    VenuePage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Venue'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - total
+      - page
+      - size
+    Inputop014:
+      type: object
+      additionalProperties: false
+      properties:
+        slotId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        purpose:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: \S
+      required:
+      - slotId
+      - purpose
+    OrderPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Order'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - total
+      - page
+      - size
+    Inputop017:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: \S
+      required:
+      - version
+    Inputop023:
+      type: object
+      additionalProperties: false
+      properties:
+        enabled:
+          type: boolean
+      required:
+      - enabled
+    Inputop025:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResourceInput'
+          minItems: 1
+      required:
+      - items
+    Inputop027:
+      type: object
+      additionalProperties: false
+      properties:
+        enabled:
+          type: boolean
+      required:
+      - enabled
+    Inputop029:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        body:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+      required:
+      - title
+      - body
+      - startsAt
+      - endsAt
+    Inputop030:
+      type: object
+      additionalProperties: false
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        body:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        startsAt:
+          type: string
+          format: date-time
+        endsAt:
+          type: string
+          format: date-time
+      required:
+      - title
+      - body
+      - startsAt
+      - endsAt
+    Inputop033:
+      type: object
+      additionalProperties: false
+      properties:
+        venueIds:
+          type: array
+          items:
+            type: string
+            pattern: ^[1-9][0-9]{0,18}$
+          minItems: 1
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rule'
+          minItems: 1
+      required:
+      - venueIds
+      - rules
+    Inputop034:
+      type: object
+      additionalProperties: false
+      properties:
+        venueIds:
+          type: array
+          items:
+            type: string
+            pattern: ^[1-9][0-9]{0,18}$
+          minItems: 1
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rule'
+          minItems: 1
+        previewDigest:
+          type: string
+          minLength: 1
+          maxLength: 128
+      required:
+      - venueIds
+      - rules
+      - previewDigest
+    ManagedSlot:
+      type: object
+      additionalProperties: false
+      properties:
+        slot:
+          $ref: '#/components/schemas/Slot'
+        lockReason:
+          type: string
+          minLength: 1
+          maxLength: 200
+        lockedAt:
+          type: string
+          format: date-time
+      required:
+      - slot
+    RuleImpact:
+      type: object
+      additionalProperties: false
+      properties:
+        previewDigest:
+          type: string
+        conflictIds:
+          type: array
+          items:
+            type: string
+            pattern: ^[1-9][0-9]{0,18}$
+        changedSlots:
+          type: integer
+          minimum: 0
+      required:
+      - previewDigest
+      - conflictIds
+      - changedSlots
+    Inputop036:
+      type: object
+      additionalProperties: false
+      properties:
+        targets:
+          type: array
+          items:
+            $ref: '#/components/schemas/LockTarget'
+          minItems: 1
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: \S
+      required:
+      - targets
+      - reason
+    Inputop037:
+      type: object
+      additionalProperties: false
+      properties:
+        targets:
+          type: array
+          items:
+            $ref: '#/components/schemas/LockTarget'
+          minItems: 1
+      required:
+      - targets
+    Inputop038:
+      type: object
+      additionalProperties: false
+      properties:
+        targets:
+          type: array
+          items:
+            $ref: '#/components/schemas/LockTarget'
+          minItems: 1
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: \S
+      required:
+      - targets
+      - reason
+    Inputop039:
+      type: object
+      additionalProperties: false
+      properties:
+        token:
+          type: string
+          minLength: 1
+          maxLength: 256
+      required:
+      - token
+    AdminOrderPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminOrder'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - total
+      - page
+      - size
+    Inputop042:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        decision:
+          type: string
+          enum:
+          - APPROVE
+          - REJECT
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: \S
+        contentVerified:
+          type: boolean
+      required:
+      - version
+      - decision
+      oneOf:
+      - properties:
+          decision:
+            enum:
+            - REJECT
+        required:
+        - reason
+      - properties:
+          decision:
+            enum:
+            - APPROVE
+    Inputop043:
+      type: object
+      additionalProperties: false
+      properties:
+        version:
+          type: integer
+          minimum: 0
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: \S
+        confirmed:
+          type: boolean
+          enum:
+          - true
+      required:
+      - version
+      - reason
+      - confirmed
+    LogPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Log'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - total
+      - page
+      - size
+    StudentViewPage:
+      type: object
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/StudentView'
+        total:
+          type: integer
+          minimum: 0
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 0
+      required:
+      - items
+      - total
+      - page
+      - size
+    Inputop051:
+      type: object
+      additionalProperties: false
+      properties:
+        enabled:
+          type: boolean
+        confirmed:
+          type: boolean
+          enum:
+          - true
+      required:
+      - enabled
+      - confirmed
+    Inputop054:
+      type: object
+      additionalProperties: false
+      properties:
+        expectedVersion:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        windowDays:
+          type: integer
+          minimum: 1
+          maximum: 30
+        dailyHours:
+          type: integer
+          minimum: 1
+          maximum: 24
+        pendingLimit:
+          type: integer
+          minimum: 1
+          maximum: 30
+        cancelMinutes:
+          type: integer
+          minimum: 1
+          maximum: 1440
+      required:
+      - expectedVersion
+      - windowDays
+      - dailyHours
+      - pendingLimit
+      - cancelMinutes
+    Inputop055:
+      type: object
+      additionalProperties: false
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: \S
+        revision:
+          type: integer
+          minimum: 0
+      required:
+      - text
+      - revision
+    Inputop057:
+      type: object
+      additionalProperties: false
+      properties:
+        slotId:
+          type: string
+          pattern: ^[1-9][0-9]{0,18}$
+        revision:
+          type: integer
+          minimum: 0
+        purpose:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: \S
+      required:
+      - slotId
+      - revision
+      - purpose
+    Cover:
+      type: object
+      additionalProperties: false
+      properties:
+        coverUrl:
+          type: string
+          minLength: 1
+          maxLength: 512
+      required:
+      - coverUrl
+  responses:
+    E400:
+      description: 参数错误
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E401:
+      description: 未登录或会话过期
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E403:
+      description: 权限或 CSRF 校验失败
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E404:
+      description: 资源不存在或不可见
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E409:
+      description: 状态、版本、额度或占位冲突
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E429:
+      description: 操作过于频繁
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E500:
+      description: 内部异常，查询原结果后再重试
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
