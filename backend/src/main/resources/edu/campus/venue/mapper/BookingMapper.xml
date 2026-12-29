@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="edu.campus.venue.mapper.BookingMapper">
+    <sql id="filters">
+        WHERE
+        <choose>
+          <when test="admin">r.venue_id IN (SELECT venue_id FROM admin_venue WHERE admin_id=#{userId})</when>
+          <otherwise>r.student_id=#{userId}</otherwise>
+        </choose>
+        <if test="status != null">AND r.status=#{status}</if>
+        <if test="venueId != null">AND r.venue_id=#{venueId}</if>
+        <if test="day != null">AND r.starts_at &gt;= #{day}</if>
+        <if test="until != null">AND r.starts_at &lt; #{until}</if>
+    </sql>
+
+    <select id="count" resultType="Long">
+        SELECT count(*) FROM reservation r
+        <include refid="filters"/>
+
+    </select>
+
+    <select id="page" resultType="edu.campus.venue.vo.BookingVO">
+        select cast(r.id as char) id, cast(r.slot_id as char) slotId,cast(r.venue_id as char) venueId,
+         venue_name venueName,resource_code resourceCode,date_format(starts_at,'%Y-%m-%dT%H:%i:%s+08:00') startsAt,
+         date_format(starts_at+interval 1 hour,'%Y-%m-%dT%H:%i:%s+08:00') endsAt,
+         purpose,status,version_no version,created_at createdAt,cancel_deadline cancelDeadline,
+         (starts_at>now() and (status='PENDING' or (status='APPROVED' and now(6)&lt;=cancel_deadline))) canCancel,
+         reject_reason rejectReason,cancel_reason cancelReason,reviewed_at reviewedAt,cancelled_at cancelledAt,
+         moderation,student_no studentNo,full_name fullName
+        from reservation r join student_profile p on p.user_id=r.student_id
+        <include refid="filters"/>
+        <choose>
+          <when test="admin">ORDER BY r.status='PENDING' DESC,r.starts_at,r.id</when>
+          <otherwise>ORDER BY r.starts_at DESC,r.id DESC</otherwise>
+        </choose>
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+
+    <select id="detail" resultType="edu.campus.venue.vo.BookingVO">
+        select cast(r.id as char) id, cast(r.slot_id as char) slotId,cast(r.venue_id as char) venueId,
+         venue_name venueName,resource_code resourceCode,date_format(starts_at,'%Y-%m-%dT%H:%i:%s+08:00') startsAt,
+         date_format(starts_at+interval 1 hour,'%Y-%m-%dT%H:%i:%s+08:00') endsAt,
+         purpose,status,version_no version,created_at createdAt,cancel_deadline cancelDeadline,
+         (starts_at&gt;now() and (status='PENDING' or (status='APPROVED' and now(6)&lt;=cancel_deadline))) canCancel,
+         reject_reason rejectReason,cancel_reason cancelReason,reviewed_at reviewedAt,cancelled_at cancelledAt,
+         moderation,student_no studentNo,full_name fullName
+        from reservation r join student_profile p on p.user_id=r.student_id where r.id=#{id}
+    </select>
+
+    <select id="currentPolicy" resultType="map">
+        select b.* from booking_policy b join policy_current c using(version_id) for share
+    </select>
+
+    <select id="venueForSlot" resultType="Long">
+        select venue_id from resource_slot where id=#{slotId}
+    </select>
+
+    <select id="shareVenue" resultType="map">
+        select name,enabled+0 flag from venue where id=#{venueId} for share
+    </select>
+
+    <select id="lockGuard" resultType="Long">
+        select student_id from booking_guard where student_id=#{studentId} for update
+    </select>
+
+    <select id="previous" resultType="map">
+        select id,slot_id,purpose from reservation where student_id=#{studentId} and request_key=#{requestKey}
+    </select>
+
+    <select id="lockSlot" resultType="map">
+        select x.code,s.starts_at,(s.is_open and x.enabled and s.locked_by is null) available
+        from resource_slot s join venue_resource x on x.id=s.resource_id where s.id=#{slotId} for update
+    </select>
+
+    <select id="dailyCount" resultType="Integer">
+        select count(*) from reservation where student_id=#{studentId} and starts_at&gt;=#{day} and starts_at&lt;#{until} and (status='APPROVED' or (status='PENDING' and starts_at&gt;now()))
+    </select>
+
+    <select id="pendingCount" resultType="Integer">
+        select count(*) from reservation where student_id=#{studentId} and status='PENDING' and starts_at&gt;now()
+    </select>
+
+    <select id="occupied" resultType="map">
+        select slot_id from active_booking where slot_id=#{slotId} or (student_id=#{studentId} and starts_at=#{startsAt})
+    </select>
+
+    <insert id="insertBooking">
+        insert into reservation(student_id,slot_id,venue_id,starts_at,venue_name,resource_code,purpose,policy_version,
+          cancel_deadline,request_key,request_digest,moderation)
+        values(#{studentId},#{slotId},#{venueId},#{startsAt},#{venueName},#{resourceCode},#{purpose},#{policyId},#{deadline},#{requestKey},unhex(sha2(#{digest},256)),#{moderation})
+    </insert>
+
+    <select id="lastBookingId" resultType="Long">
+        select last_insert_id()
+    </select>
+
+    <insert id="occupy">
+        insert into active_booking(slot_id,reservation_id,student_id,starts_at) values(#{slotId},#{reservationId},#{studentId},#{startsAt})
+    </insert>
+
+    <select id="locator" resultType="map">
+        select venue_id,student_id,slot_id from reservation where id=#{id}
+    </select>
+
+    <select id="shareVenueId" resultType="Long">
+        select id from venue where id=#{venueId} for share
+    </select>
+
+    <select id="lockStudent" resultType="Long">
+        select student_id from booking_guard where student_id=#{studentId} for update
+    </select>
+
+    <select id="lockSlotId" resultType="Long">
+        select id from resource_slot where id=#{slotId} for update
+    </select>
+
+    <select id="lockReservation" resultType="map">
+        select * from reservation where id=#{id} for update
+    </select>
+
+    <update id="approve">
+        update reservation set status='APPROVED',moderation='VERIFIED',reviewer_id=#{actorId},reviewed_at=now(),version_no=version_no+1 where id=#{id}
+    </update>
+
+    <update id="reject">
+        update reservation set status='REJECTED',reject_reason=#{reason},reviewer_id=#{actorId},reviewed_at=now(),version_no=version_no+1 where id=#{id}
+    </update>
+
+    <update id="cancel">
+        update reservation set status='CANCELLED',cancel_reason=#{reason},cancelled_by=#{actorId},cancelled_at=now(),version_no=version_no+1 where id=#{id}
+    </update>
+
+    <delete id="release">
+        delete from active_booking where reservation_id=#{id} and slot_id=#{slotId}
+    </delete>
+
+    <insert id="notifyStudent">
+        insert into notification(reservation_id,version_no,kind,body) values(#{id},#{version},#{kind},#{body})
+    </insert>
+
+    <insert id="recordAudit">
+        insert into audit_log(actor_id,venue_id,action_code,object_type,object_id,outcome,trace_id) values(#{actorId},#{venueId},#{action},'reservation',#{id},'OK',#{traceId})
+    </insert>
+
+    <select id="messages" resultType="map">
+        select cast(n.id as char) id,r.venue_name venueName,r.resource_code resourceCode,r.starts_at startsAt,n.body,n.read_at readAt
+        from notification n join reservation r on n.reservation_id=r.id where r.student_id=#{studentId} order by n.id desc
+    </select>
+
+    <update id="markRead">
+        update notification n join reservation r on n.reservation_id=r.id set n.read_at=coalesce(n.read_at,now()) where n.id=#{id} and r.student_id=#{studentId}
+    </update>
+    <select id="recentVisits" resultType="edu.campus.venue.assistant.PreferenceRanker$Visit">
+        SELECT CAST(r.venue_id AS CHAR), HOUR(r.starts_at), x.near_window, x.has_socket
+        FROM reservation r
+        JOIN resource_slot s ON s.id = r.slot_id
+        JOIN venue_resource x ON x.id = s.resource_id
+        WHERE r.student_id = #{studentId} AND r.status = 'APPROVED'
+          AND r.starts_at >= NOW() - INTERVAL 30 DAY AND r.starts_at &lt; NOW()
+    </select>
+</mapper>

@@ -1,26 +1,66 @@
-# 校园场馆预约系统 · 第 1 课
+# 校园场馆服务 · 核心业务联调版
 
-本包包含 Spring Boot 3.5.16、Java 21、MyBatis、Flyway、Vue 3 和 Vite 的开发骨架。仅用于本地练习，尚未实现正式鉴权、预约、OSS 和 DeepSeek。不要暴露到公网。原有完整交互原型位于 docs/prototype/index.html，frontend 是连接真实后端的开发页。
+## 新建演示库时设置密码
 
-## 打开工程
+已有演示库无需重新导入。仅对新空库，在导入 deploy/demo_seed.sql 前用 BCrypt 生成演示密码哈希，在同一 MySQL 连接中先执行 SET @pwd = '替换为本地生成的 BCrypt 哈希'; 再运行脚本。请勿提交明文密码或实际哈希。运行 deploy 下的 Python 测试前，将本地演示密码设置在环境变量 CAMPUS_DEMO_PASSWORD 中。
 
-将压缩包解压到 E:\develop\IdeaProjects，包内已有 campus-venue 根目录。若目标同名目录已存在，请另选空目录，避免覆盖。IDEA 打开 campus-venue，将 backend/pom.xml 添加为 Maven 项目。项目 SDK 和 Maven 运行 JDK 均选 21，Maven Home 选择 E:\develop\apache-maven-3.9.16。无需切换系统默认 JDK。
+## 先运行，再看代码
 
-1. 在 IDEA 运行 CampusVenueApplication。浏览器打开 http://127.0.0.1:8080/api/health 应返回 {"status":"UP"}。此时不要求启动数据库。端口只监听本机。
-2. 在 frontend 目录执行 npm.cmd ci，再执行 npm.cmd run dev，打开终端输出的本机 URL。页面通过 Vite 代理访问后端。首次下载依赖需要网络或完整缓存。
-3. 后端测试运行 SmokeTest，前端构建使用 npm.cmd run build。若在终端运行 Maven，先将当前终端 JAVA_HOME 指向 JDK 21，再在 backend 执行 mvn test。若 mvn 未加入 PATH，使用 Maven 安装目录中的 bin/mvn.cmd。
+1. 在 campus-venue 项目根目录操作。停止原有占用 8080 的 Spring Boot 进程，启动本机 MySQL80。不要重复导入演示数据。
+2. 如果已经在 campus_demo 执行 V1、V2 和 demo_seed.sql，可直接双击“启动项目.cmd”。输入本机有权访问 campus_demo 的 MySQL 用户名和密码（不回显）。不要把密码写在代码里。启动器仅向当前进程传递连接配置，不执行迁移。若本机禁止执行 PowerShell 脚本，用以下 IDEA 方式运行，无需修改安全策略。
+3. IDEA 打开 backend/pom.xml，项目 SDK 21，运行 CampusVenueApplication，运行配置设置 DB_USER 和 DB_PASSWORD。默认连接 127.0.0.1:3306/campus_demo，若实际库不同再设置 DB_URL。默认 RUN_MIGRATIONS=false。运行打包好的 JAR 与运行 IDEA 源码二选一。
+4. 浏览器打开 http://127.0.0.1:8080/ 。不要双击静态 index.html。演示库账号 student02、admin_all、admin_study 使用初始化时自行设置的演示密码。使用不同浏览器或普通窗口和隐私窗口分别登录。测试时用虚构数据，勿用默认账号公开部署。
+5. 若没有演示库，先在新空库依次执行 backend/src/main/resources/db/migration 中 V1 和 V2、deploy/demo_seed.sql、deploy/verify.sql。手工初始化的库不要再开启 Flyway 自动迁移。自己建立的库需要有演示账号才能使用。应用会按访问日期补齐时段，并自动处理超时的待审核单。请仅连接练习库。
 
-## 准备本地练习数据库
+## 演示路线
 
-先在独立 MySQL 测试实例创建空库 campus_demo。配置 IDEA 运行环境变量 DB_URL、DB_USER 和 DB_PASSWORD，不要将真实凭据写入仓库。第一次启动针对新空库设置 RUN_MIGRATIONS=true，Flyway 按序执行两个迁移。成功后可关闭该选项，再在同一个库执行 deploy/demo_seed.sql 一次，最后运行 deploy/verify.sql。已经手动执行过建表 SQL 的库不要重复初始化。默认未启用迁移，未自动连接你的已有业务库。
+学生选场馆、明天的日期和空位，填写用途并提交。管理员进入预约审核，核对用途后通过或填写驳回原因。学生打开站内消息，再到我的预约检查状态。打开时段管理测试锁定和解锁。管理员可以录入名单并签发一次性激活码，让新学生在登录页激活。admin_study 只能管理第一自习室。
 
-## 练习 01
+## 工程说明
 
-在 backend/src/main/java/edu/campus/venue/catalog 依次打开 VenueMapper、VenueService、VenueController。按七处 TODO 完成学生端 GET /api/venues/{id}。VenueVO 已提供。不要返回密码、内部对象键等额外字段。
+- backend 使用 Java 21、Spring Boot 3.5.16 和 MyBatis。控制器处理请求，业务实现负责事务和校验，Mapper 接口通过同包路径的 XML 执行 SQL。
+- frontend 是真实 Vue 页面。执行 npm ci 和 npm run dev 开发；生产构建用 npm run build。将 dist 的内容整体替换 backend/src/main/resources/static 后再在 backend 执行 mvn package，更新根目录 campus-venue.jar。原 docs/prototype 仅供设计参考。
+- docs 中的接口为规划稿。本版时段、消息、统计、后台列表及检修接口与规划的响应包装或路径存在差异，以当前源码为准。增加了 /api/admin/maintenance/slot 与 /api/admin/venues/{id}/hours。查询列表当前最多载入 100 个场馆。账号鉴权使用 HttpSession、MVC 拦截器与 BCrypt。此版本用于本地演示，尚未做上线安全审查。
+- 已接入真实库的关键词查空位支持日期、上午/下午/晚上、靠窗和插座等条件，缺少日期或时间会追问。助手支持多轮查询、推荐、规则问答和可选 DeepSeek 解析。审核需人工确认。尚未接入 OSS、Excel、批量紧急检修、密码重置、跨馆汇总日历。图表使用原生柱形图。尚未部署 Ubuntu。
 
-- 新建工程暂未注册该 GET 路由，访问返回 404 属预期。
-- 完成后访问 /api/venues/1，演示库中应返回第一自习室，id 为字符串。
-- 不存在或已停用的场馆应返回 404。先独立尝试，再检查空值判断是否在读取 enabled 之前。
-- 完成后保留你的代码，下一次评审再补接口测试与统一异常处理。
+## 管理员操作日志
 
-docs 收录需求、数据库、API 及原型，deploy 收录本地演示脚本。不要在正式数据库执行演示脚本。
+登录管理端，进入“操作日志”，可按授权场馆、操作人编号、操作类型和起止日期筛选预约审核与取消记录。日期按北京时间计算，含结束日。每页 10 条。该功能使用已有 audit_log 表，无需新增迁移。
+
+## 原版 v2 回归测试记录（不含新增日志功能）
+
+使用隔离 MySQL 8.0.25、JDK 21 和真实 HTTP 验证了分页、权限、激活码单次消费、账号禁用、创建和停用场馆、开放区间、检修、提交幂等、同时段冲突、审批与撤销、驳回、消息。20 个学生同时争用同一位置，1 个成功、19 个冲突。浏览器测试通过学生端 375px 提交、1280px 管理端通过、学生查看消息及管理员统计渲染。未使用你的日常数据库做写入测试。
+
+deploy 下两个 Python 集成测试只可分别在全新、可丢弃的演示库运行，会写订单和变更数据。服务端口设置为 18438。check_api.py 使用 requests；browser_test.py 使用 Playwright 和 Chrome。不要在已有数据的库上运行。
+
+## 公告、节假日和预约规则
+
+管理员可在授权场馆发布、编辑和撤回公告，学生在预约页看到生效期内的公告。节假日按单个日期设置闭馆或特殊开放时间，也可恢复周规则。若与未来有效预约冲突，须先处理订单。单日设置使用 PUT /api/admin/venues/{id}/holidays/{date}，请求体示例为 {"closed":true}、{"closed":false,"openHour":9,"closeHour":17} 或 {"reset":true}。
+
+具有 POLICY_EDIT 权限的管理员可发布全校规则，学生端日期列表随预约窗口更新。已有预约保留原取消截止时间。上述功能沿用现有表，无需重新导入演示库。更新后重启后端并刷新页面。
+
+登录页照片来源：[Isaac Benhesed / Unsplash](https://unsplash.com/photos/people-inside-library-RqtElNpHcs8)。
+
+## 后端阅读顺序
+
+以 POST /api/reservations 为例，从 backend/src/main/java/edu/campus/venue 下的 controller/BookingController.java 进入，查看 dto/BookingSubmitDTO.java 和 service/BookingService.java，再阅读 service/impl/BookingServiceImpl.java 的 submit 方法。事务覆盖规则读取、加锁、幂等校验、预约写入和占位。entity/Reservation.java 保存写入参数，vo/BookingVO.java 定义响应。
+
+mapper/BookingMapper.java 的 SQL 位于 backend/src/main/resources/edu/campus/venue/mapper/BookingMapper.xml。查询列表与总数共用 filters 条件。调整返回字段时请同步核对 record 的构造参数顺序。
+
+WebConfig 注册 AccessInterceptor，会话和 CSRF 校验在拦截器中完成。PermissionService 校验场馆与专项权限。GlobalExceptionHandler 统一处理错误响应。ReservationExpiryTask 定时调用业务层处理过期预约。
+
+测试使用 JDK 21。在 backend 目录执行 mvn clean test。LayerTest 和 SmokeTest 无需导入数据库。真实订单回归仍需独立的可丢弃演示库。
+
+## 预约助手
+
+学生登录后选择“预约助手”，输入“明天下午三点靠窗自习”，再输入“还要带插座”。选定候选项、填写用途后点击“核对预约”。只有点击“确认提交预约”才会提交。草稿五分钟内有效，不占用时段。修改条件、重新进入助手或退出登录会清除旧草稿。结果只显示部分候选，查询范围为前 100 个启用场馆。
+
+默认在本地解析。若要演示模型解析，在启动后端前设置环境变量 DEEPSEEK_API_KEY，可用 DEEPSEEK_MODEL 指定模型。勾选后会向 DeepSeek 发送本轮输入和当前日期，可能产生 API 费用，请只使用虚构的演示信息。调用失败时自动切回本地解析。不会把订单、会话凭证或学生档案发送给模型。
+
+当前使用单实例 HTTP 会话保存结构化条件、候选与待确认草稿，未用数据库持久化对话，重启后需重新查询。草稿确认复用 BookingService.submit，规则版本变更会要求重新核对。
+
+## 推荐、用途检查与预约规则问答
+
+- 学生在预约助手中查询，最多展示三项空位。日期、小时、类型、设施偏好先过滤，再依据本人近 30 天已开始且状态为 APPROVED 的订单排序。同馆每次加 3 分，同小时加 2 分，靠窗和插座匹配各加 1 分；同分按开始时间、资源编号和时段编号排序。设施以当前资源表为准。推荐不占位，最终可提交性仍取决于确认时的冲突与限额检查。
+- 普通预约和助手确认都会检查用途。默认使用本地规则，命中明确禁止活动会拦截，其余标记 MANUAL。管理员在预约审核页核对用途。设置 PURPOSE_AI_ENABLED=true 且配置 DEEPSEEK_API_KEY 后，提交的用途会在本地替换常见号码、邮箱和带标签的个人信息，再交由外部模型分类，可能产生费用。脱敏并不完备，只使用虚构数据。模型异常、结果无效或不确定时转人工复核。PASS 仅代表内容初筛通过。
+- 在预约助手切换到预约规则问答。知识库是 backend/src/main/resources/edu/campus/venue/booking-rules.tsv，每行以竖线分隔标题、检索词和模板。关键词检索最多取三条，结合当前策略填充数值，默认返回规则原文。选用 DeepSeek 后按检索结果生成答案，使用时请核对显示的依据。该知识库仅描述本系统行为，无正式校规。修改知识库后需重建并重启后端。

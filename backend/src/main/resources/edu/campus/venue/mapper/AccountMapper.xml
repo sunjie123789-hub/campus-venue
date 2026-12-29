@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="edu.campus.venue.mapper.AccountMapper">
+    <select id="findLogin" resultType="edu.campus.venue.entity.UserAccount">
+        select id,username,password_hash,role_code,session_version from sys_user where username=#{username} and enabled=1
+    </select>
+
+    <select id="profile" resultType="map">
+        select cast(u.id as char) id,username,role_code as role,student_no studentNo,full_name fullName,college,class_name className from sys_user u left join student_profile p on p.user_id=u.id where u.id=#{userId}
+    </select>
+
+    <select id="capabilities" resultType="String">
+        select capability from admin_grant where admin_id=#{adminId}
+    </select>
+
+    <select id="venueIds" resultType="String">
+        select venue_id from admin_venue where admin_id=#{adminId}
+    </select>
+
+    <select id="students" resultType="map">
+        select student_no studentNo,full_name fullName,college,class_name className,username,enabled from student_profile left join sys_user on user_id=id order by student_no
+    </select>
+
+    <insert id="addStudent">
+        insert into student_profile(student_no,full_name,college,class_name) values(#{studentNo},#{fullName},#{college},#{className})
+    </insert>
+
+    <update id="setEnabled">
+        update sys_user u join student_profile p on p.user_id=u.id set enabled=#{enabled},session_version=session_version+1 where student_no=#{studentNo} and role_code='STUDENT'
+    </update>
+
+    <select id="lockStudent" resultType="map">
+        select student_no from student_profile where student_no=#{studentNo} and user_id is null for update
+    </select>
+
+    <insert id="issueCode">
+        insert into account_code(student_no,kind,code_digest,issued_at,expires_at,issuer_id)
+        values(#{studentNo},'ACTIVATE',unhex(sha2(#{code},256)),now(),now()+interval 1 day,#{adminId})
+        on duplicate key update code_digest=values(code_digest),issued_at=now(),expires_at=now()+interval 1 day,used_at=null,issuer_id=values(issuer_id)
+    </insert>
+
+    <select id="lockUnlinkedStudent" resultType="map">
+        select student_no from student_profile where student_no=#{studentNo} and user_id is null for update
+    </select>
+
+    <update id="consumeCode">
+        update account_code set used_at=now() where student_no=#{studentNo} and kind='ACTIVATE' and code_digest=unhex(sha2(#{code},256)) and used_at is null and expires_at&gt;now()
+    </update>
+
+    <insert id="addUser">
+        insert into sys_user(username,password_hash,role_code) values(#{username},#{hash},'STUDENT')
+    </insert>
+
+    <select id="lastUserId" resultType="Long">
+        select last_insert_id()
+    </select>
+
+    <update id="linkStudent">
+        update student_profile set user_id=#{userId} where student_no=#{studentNo}
+    </update>
+
+    <insert id="addGuard">
+        insert into booking_guard values(#{studentId})
+    </insert>
+</mapper>

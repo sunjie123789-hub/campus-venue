@@ -2316,6 +2316,42 @@ paths:
           application/json:
             schema:
               $ref: '#/components/schemas/Inputop054'
+  /assistant/rules:
+    post:
+      summary: 检索当前系统预约规则并返回依据
+      operationId: answerBookingRules
+      security:
+      - Session: []
+        CSRF: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: {type: string, minLength: 1, maxLength: 300}
+                useModel: {type: boolean, default: false}
+      responses:
+        '200':
+          description: 规则答案及依据
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [answer, sources, version, generated]
+                properties:
+                  answer: {type: string}
+                  version: {type: string}
+                  generated: {type: boolean}
+                  sources:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        title: {type: string}
+                        content: {type: string}
   /assistant/turns:
     post:
       tags:
@@ -4063,6 +4099,10 @@ components:
       type: object
       additionalProperties: false
       properties:
+        useModel:
+          type: boolean
+          default: false
+          description: 用户选择后使用外部模型解析本轮条件
         text:
           type: string
           minLength: 1

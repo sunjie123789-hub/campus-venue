@@ -8,3 +8,6 @@ dist/
 !.env.example
 *.log
 application-local.yml
+
+/campus-venue.jar
+/.local-backups/

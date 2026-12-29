@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="edu.campus.venue.mapper.ScheduleMapper">
+    <select id="venues" resultType="map">
+        select cast(v.id as char) id,v.name,v.category,v.capacity,v.location,v.description,v.enabled from venue v join admin_venue a on a.venue_id=v.id where a.admin_id=#{adminId} order by v.id
+    </select>
+
+    <insert id="create">
+        insert into venue(name,category,capacity,location,description) values(#{name},#{category},#{capacity},#{location},#{description})
+    </insert>
+
+    <select id="lastVenueId" resultType="Long">
+        select last_insert_id()
+    </select>
+
+    <insert id="authorize">
+        insert into admin_venue values(#{adminId},#{venueId})
+    </insert>
+
+    <insert id="addWeekday">
+        insert into opening_rule(venue_id,iso_day,open_hour,close_hour) values(#{venueId},#{weekday},8,21)
+    </insert>
+
+    <insert id="addResource">
+        insert into venue_resource(venue_id,code,kind) values(#{venueId},#{code},#{kind})
+    </insert>
+
+    <update id="edit">
+        update venue set name=#{name},capacity=#{capacity},location=#{location},description=#{description},revision=revision+1 where id=#{venueId}
+    </update>
+
+    <update id="enable">
+        update venue set enabled=#{enabled},revision=revision+1 where id=#{venueId}
+    </update>
+
+    <select id="lockHours" resultType="Long">
+        select id from venue where id=#{venueId} for update
+    </select>
+
+    <select id="conflicts" resultType="map">
+        select id from reservation where venue_id=#{venueId} and starts_at&gt;now() and not exists(select 1 from opening_rule r where r.venue_id=reservation.venue_id and r.special_date=date(reservation.starts_at)) and status in ('PENDING','APPROVED') and (hour(starts_at)&lt;#{startHour} or hour(starts_at)&gt;=#{endHour})
+    </select>
+
+    <update id="updateWeek">
+        update opening_rule set open_hour=#{startHour},close_hour=#{endHour} where venue_id=#{venueId} and iso_day is not null
+    </update>
+
+    <update id="updateSlots">
+        update resource_slot set is_open=(hour(starts_at)&gt;=#{startHour} and hour(starts_at)&lt;#{endHour}) where venue_id=#{venueId} and starts_at&gt;now() and not exists(select 1 from opening_rule r where r.venue_id=resource_slot.venue_id and r.special_date=date(resource_slot.starts_at))
+    </update>
+
+    <select id="windowDays" resultType="Integer">
+        select window_days from booking_policy join policy_current using(version_id)
+    </select>
+
+    <select id="shareVenue" resultType="map">
+        select enabled+0 enabled from venue where id=#{venueId} for share
+    </select>
+
+    <select id="hours" resultType="map">
+        select id,open_hour,close_hour from opening_rule where venue_id=#{venueId} and (special_date=#{day} or iso_day=#{weekday}) order by special_date desc limit 1
+    </select>
+
+    <insert id="generateSlots">
+        insert ignore into resource_slot(resource_id,venue_id,starts_at)
+        with recursive hours(h) as (select cast(#{startHour} as signed) union all select h+1 from hours where h+1&lt;#{endHour})
+        select x.id,x.venue_id,timestamp(#{day},maketime(h,0,0)) from venue_resource x cross join hours
+        left join resource_slot old on old.resource_id=x.id and old.starts_at=timestamp(#{day},maketime(h,0,0))
+        where x.venue_id=#{venueId} and x.enabled=1 and old.id is null
+    </insert>
+
+    <select id="slots" resultType="map">
+        select cast(s.id as char) id,x.code,x.kind,x.near_window nearWindow,x.has_socket hasSocket,hour(s.starts_at) hourNo,
+        case when s.starts_at&lt;=now() then '已开始' when a.slot_id is not null then '已占用'
+        when locked_by is not null then '检修' when not v.enabled then '停用'
+        when #{adminFlag}=0 and exists(select 1 from active_booking mine where mine.student_id=#{userId} and mine.starts_at=s.starts_at)
+        then '时间冲突' else '空闲' end state
+        from resource_slot s join venue_resource x on x.id=s.resource_id join venue v on v.id=s.venue_id
+        left join active_booking a on a.slot_id=s.id
+        where s.venue_id=#{venueId} and s.starts_at&gt;=#{day} and s.starts_at&lt;#{until} and x.enabled and s.is_open
+        and hour(s.starts_at)&gt;=#{startHour} and hour(s.starts_at)&lt;#{endHour} order by s.starts_at,x.id
+    </select>
+
+    <select id="venueForSlot" resultType="Long">
+        select venue_id from resource_slot where id=#{slotId}
+    </select>
+
+    <select id="lockVenue" resultType="Long">
+        select id from venue where id=#{venueId} for update
+    </select>
+
+    <update id="setMaintenance">
+        update resource_slot set locked_by=#{actorId},locked_at=#{lockedAt},lock_reason=#{reason} where id=#{slotId} and starts_at&gt;now()
+        and (locked_by is null)=#{locked} and not exists(select 1 from active_booking where slot_id=#{slotId})
+    </update>
+
+    <select id="stats" resultType="map">
+        select v.name,count(r.id) amount from admin_venue a join venue v on a.venue_id=v.id left join reservation r on r.venue_id=v.id where a.admin_id=#{adminId} group by v.id,v.name order by v.id
+    </select>
+
+    <select id="lockExpired" resultType="Long">
+        select id from reservation where status='PENDING' and starts_at&lt;=now() order by id limit 100 for update skip locked
+    </select>
+
+    <update id="expire">
+        update reservation set status='REJECTED',reject_reason='审核超时',reviewed_at=now(),version_no=version_no+1 where id=#{id}
+    </update>
+
+    <delete id="release">
+        delete from active_booking where reservation_id=#{id}
+    </delete>
+
+    <insert id="notifyExpiry">
+        insert into notification(reservation_id,version_no,kind,body) select id,version_no,'REJECTED','审核超时' from reservation where id=#{id}
+    </insert>
+</mapper>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="edu.campus.venue.mapper.SettingsMapper">
+    <select id="adminNotices" resultType="edu.campus.venue.vo.NoticeVO">
+        select cast(id as char) id,cast(venue_id as char) venueId,title,body,
+        withdrawn_at is not null withdrawn,
+        date_format(starts_at,'%Y-%m-%dT%H:%i:%s+08:00') startsAt,
+        date_format(ends_at,'%Y-%m-%dT%H:%i:%s+08:00') endsAt from announcement
+        where venue_id=#{venueId} order by id desc
+    </select>
+
+    <select id="activeNotices" resultType="edu.campus.venue.vo.NoticeVO">
+        select cast(id as char) id,cast(venue_id as char) venueId,title,body,
+        withdrawn_at is not null withdrawn,
+        date_format(starts_at,'%Y-%m-%dT%H:%i:%s+08:00') startsAt,
+        date_format(ends_at,'%Y-%m-%dT%H:%i:%s+08:00') endsAt from announcement
+        where venue_id=#{venueId} and withdrawn_at is null and starts_at&lt;=now() and ends_at&gt;now() and exists(select 1 from venue where id=#{venueId} and enabled=1) order by id desc
+    </select>
+
+    <select id="notice" resultType="edu.campus.venue.vo.NoticeVO">
+        select cast(id as char) id,cast(venue_id as char) venueId,title,body,
+        withdrawn_at is not null withdrawn,
+        date_format(starts_at,'%Y-%m-%dT%H:%i:%s+08:00') startsAt,
+        date_format(ends_at,'%Y-%m-%dT%H:%i:%s+08:00') endsAt from announcement
+        where id=#{id}
+    </select>
+
+    <select id="policy" resultType="edu.campus.venue.vo.PolicyVO">
+        select cast(version_id as char) as version, window_days windowDays,
+        daily_hours dailyHours,pending_limit pendingLimit,cancel_minutes cancelMinutes
+        from booking_policy join policy_current using(version_id)
+    </select>
+
+    <select id="lockVersion" resultType="String">
+        select version_id from policy_current where singleton=1 for update
+    </select>
+
+    <insert id="addPolicy">
+        insert into booking_policy(window_days,daily_hours,pending_limit,cancel_minutes) values(#{windowDays},#{dailyHours},#{pendingLimit},#{cancelMinutes})
+    </insert>
+
+    <update id="activatePolicy">
+        update policy_current set version_id=last_insert_id() where singleton=1
+    </update>
+
+    <select id="owner" resultType="Long">
+        select venue_id from announcement where id=#{id} for update
+    </select>
+
+    <insert id="addNotice">
+        insert into announcement(venue_id,author_id,title,body,starts_at,ends_at) values(#{venueId},#{authorId},#{title},#{body},#{startsAt},#{endsAt})
+    </insert>
+
+    <select id="lastNoticeId" resultType="Long">
+        select last_insert_id()
+    </select>
+
+    <update id="editNotice">
+        update announcement set title=#{title},body=#{body},starts_at=#{startsAt},ends_at=#{endsAt} where id=#{id} and withdrawn_at is null
+    </update>
+
+    <update id="withdraw">
+        update announcement set withdrawn_at=now() where id=#{id} and withdrawn_at is null
+    </update>
+
+    <select id="rules" resultType="map">
+        select iso_day isoDay,special_date specialDate,open_hour openHour,close_hour closeHour
+        from opening_rule where venue_id=#{venueId} order by special_date desc,iso_day
+    </select>
+
+    <select id="lockVenue" resultType="Long">
+        select id from venue where id=#{venueId} for update
+    </select>
+
+    <delete id="reset">
+        delete from opening_rule where venue_id=#{venueId} and special_date=#{day}
+    </delete>
+
+    <insert id="setDate">
+        insert into opening_rule(venue_id,special_date,open_hour,close_hour) values(#{venueId},#{day},#{startHour},#{endHour})
+        on duplicate key update open_hour=#{startHour},close_hour=#{endHour}
+    </insert>
+
+    <select id="hours" resultType="map">
+        select id,open_hour,close_hour from opening_rule where venue_id=#{venueId} and (special_date=#{day} or iso_day=#{weekday})
+        order by special_date desc limit 1
+    </select>
+
+    <select id="conflicts" resultType="map">
+        select id from reservation where venue_id=#{venueId} and starts_at&gt;=#{day} and starts_at&lt;#{until} and starts_at&gt;now()
+        and status in ('PENDING','APPROVED') and (hour(starts_at)&lt;#{startHour} or hour(starts_at)&gt;=#{endHour})
+    </select>
+
+    <update id="updateSlots">
+        update resource_slot set is_open=(hour(starts_at)&gt;=#{startHour} and hour(starts_at)&lt;#{endHour})
+        where venue_id=#{venueId} and starts_at&gt;=#{day} and starts_at&lt;#{until} and starts_at&gt;now()
+    </update>
+</mapper>

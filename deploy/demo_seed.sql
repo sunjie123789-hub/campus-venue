@@ -1,8 +1,8 @@
--- DEMO ONLY. Fresh schema after V1. Password: CampusDemo!29
+-- DEMO ONLY. Set @pwd to a local BCrypt hash in this MySQL session before running.
 SET NAMES utf8mb4;
 SET time_zone='+08:00';
 START TRANSACTION;
-SET @pwd='$2a$12$NLhDMEs15w0G2KpqMGCPXucnbMyWlUbfuYL7KKt38y79KQFml.yqi';
+SET @pwd = NULLIF(@pwd, '');
 SET @d=CURDATE()+INTERVAL 1 DAY;
 INSERT INTO sys_user(id,username,password_hash,role_code) VALUES
 (1,'admin_all',@pwd,'ADMIN'),(2,'admin_study',@pwd,'ADMIN');

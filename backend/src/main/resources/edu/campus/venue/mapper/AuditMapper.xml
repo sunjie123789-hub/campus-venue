@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="edu.campus.venue.mapper.AuditMapper">
+    <sql id="filters">
+        FROM audit_log l JOIN admin_venue av ON av.venue_id=l.venue_id
+        WHERE av.admin_id=#{adminId}
+        <if test="venueId != null">AND l.venue_id=#{venueId}</if>
+        <if test="actorId != null">AND l.actor_id=#{actorId}</if>
+        <if test="action != null">AND l.action_code=#{action}</if>
+        <if test="startsAt != null">AND l.created_at &gt;= #{startsAt}</if>
+        <if test="endsAt != null">AND l.created_at &lt; #{endsAt}</if>
+    </sql>
+
+    <select id="count" resultType="Long">
+        SELECT count(*)
+        <include refid="filters"/>
+
+    </select>
+
+    <select id="page" resultType="edu.campus.venue.vo.AuditVO">
+        SELECT CAST(l.id AS CHAR) id, CAST(l.actor_id AS CHAR) actorId,
+               CAST(l.venue_id AS CHAR) venueId, l.action_code AS action,
+               l.object_type objectType, l.object_id objectId, l.outcome, l.trace_id traceId,
+               DATE_FORMAT(l.created_at,'%Y-%m-%dT%H:%i:%s+08:00') createdAt
+        <include refid="filters"/>
+        ORDER BY l.created_at DESC,l.id DESC
+        LIMIT #{size} OFFSET #{offset}
+    </select>
+</mapper>

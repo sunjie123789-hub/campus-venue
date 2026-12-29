@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="edu.campus.venue.mapper.VenueMapper">
+    <sql id="columns">CAST(id AS CHAR) AS id, name, category, capacity, enabled, revision</sql>
+    <sql id="enabledVenues">
+        FROM venue WHERE enabled = 1
+        <if test="keyword != null and keyword != ''">
+            AND name LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="category != null and category != ''">
+            AND category = #{category}
+        </if>
+    </sql>
+    <select id="findById" resultType="edu.campus.venue.vo.VenueVO">
+        SELECT <include refid="columns"/> FROM venue WHERE id = #{id}
+    </select>
+    <select id="selectPage" resultType="edu.campus.venue.vo.VenueVO">
+        SELECT <include refid="columns"/> <include refid="enabledVenues"/>
+        ORDER BY id ASC LIMIT #{offset}, #{size}
+    </select>
+    <select id="count" resultType="long">
+        SELECT COUNT(*) <include refid="enabledVenues"/>
+    </select>
+</mapper>
