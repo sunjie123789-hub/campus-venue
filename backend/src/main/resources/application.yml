@@ -18,3 +18,11 @@ mybatis:
 
 spring.datasource.hikari.connection-init-sql: SET time_zone = '+08:00'
 spring.datasource.hikari.transaction-isolation: TRANSACTION_READ_COMMITTED
+
+campus:
+  redis:
+    enabled: ${CAMPUS_REDIS_ENABLED:false}
+    host: ${CAMPUS_REDIS_HOST:127.0.0.1}
+    port: ${CAMPUS_REDIS_PORT:6379}
+    password: ${CAMPUS_REDIS_PASSWORD:}
+    namespace: ${CAMPUS_REDIS_NAMESPACE:campus-venue:demo}

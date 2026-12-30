@@ -63,11 +63,16 @@ call(new,"POST","/auth/register",f,409)
 t=login("newstudent")
 call(a,"PUT","/admin/students/"+no+"/enabled",dict(enabled=False))
 call(t,"GET","/me",expect=401)
+assert call(s,"GET","/venues?size=100")["total"]==4
 vid=call(a,"POST","/admin/venues",dict(name="Test Room",capacity=4,units=4,category="STUDY",location="B"))["id"]
+assert call(s,"GET","/venues?size=100")["total"]==5
+for _ in range(2):
+    assert call(s,"GET","/venues/"+vid)["name"]=="Test Room"
 call(a,"PUT","/admin/venues/"+vid+"/hours",dict(start=10,end=14))
 assert len(call(s,"GET",f"/venues/{vid}/slots?date={date}"))==16
 call(a,"PUT","/admin/venues/"+vid+"/enabled",dict(enabled=False))
 call(s,"GET","/venues/"+vid,expect=404)
+assert call(s,"GET","/venues?size=100")["total"]==4
 print("PASS: activation, re-use denied, disable, new venue, adjusted hours, disabled detail")
 call(s,'GET','/admin/audit-logs',expect=403)
 call(m,'GET','/admin/audit-logs?venueId=2',expect=403)
@@ -104,3 +109,23 @@ assert not call(s,'GET','/venues/2/slots?date='+holiday)
 call(a,'PUT',path,dict(reset=True))
 assert call(s,'GET','/venues/2/slots?date='+holiday)
 print('PASS: policy, announcements, holidays')
+
+# 只在新的演示库中运行；本组用例不调用外部模型。
+answer=call(s,'POST','/assistant/rules',dict(question='可以提前几天预约？',useModel=False))
+assert '5天' in answer['answer']
+turn=call(s,'POST','/assistant/turns',dict(text='后天上午十点自习',revision=0,useModel=False))
+assert 1<=len(turn['candidates'])<=3,turn
+choice=turn['candidates'][0]
+draft=call(s,'POST','/assistant/drafts',dict(slotId=choice['slotId'],purpose='复习数学',revision=turn['revision']))
+confirm='/assistant/drafts/'+draft['id']+'/confirm'
+order=call(s,'POST',confirm)
+assert order['id']==call(s,'POST',confirm)['id']
+assert order['status']=='PENDING'
+print('PASS: rules, recommendations, assistant draft and repeat confirmation')
+for _ in range(6):
+    export=a.get(base+'/admin/export',timeout=10)
+    assert export.status_code==200 and export.content.startswith(b'PK'),export.status_code
+blocked=a.get(base+'/admin/export',timeout=10)
+assert blocked.status_code==429 and 1<=int(blocked.headers['Retry-After'])<=60
+assert m.get(base+'/admin/export',timeout=10).status_code==200
+print('PASS: Excel export, per-admin sliding window and Retry-After')

@@ -1,6 +1,7 @@
 package edu.campus.venue.service.impl;
 
 import java.util.*;
+import edu.campus.venue.cache.VenueCache;
 import java.time.*;
 import edu.campus.venue.dto.*;
 import edu.campus.venue.vo.*;
@@ -16,7 +17,10 @@ public class ScheduleServiceImpl implements ScheduleService {
     private final ScheduleMapper mapper;
     private final PermissionService permissions;
 
-    public ScheduleServiceImpl(ScheduleMapper mapper, PermissionService permissions) {
+    private final VenueCache cache;
+
+    public ScheduleServiceImpl(ScheduleMapper mapper, PermissionService permissions, VenueCache cache) {
+        this.cache = cache;
         this.mapper = mapper;
         this.permissions = permissions;
     }
@@ -37,6 +41,7 @@ public class ScheduleServiceImpl implements ScheduleService {
         for (int i=1;i<=7;i++)mapper.addWeekday(id, i);
         boolean court = f.category().equals("BADMINTON");
         for (int i=1;i<=f.units();i++)mapper.addResource(id, court?i+"号场":"A%02d".formatted(i), court?"COURT":"SEAT");
+        cache.invalidateAfterCommit();
         return new CreatedVO(String.valueOf(id));
     }
 
@@ -46,6 +51,7 @@ public class ScheduleServiceImpl implements ScheduleService {
         permissions.scope(principal, id);
         require(f.capacity()>0,400,"容量必须大于0");
         mapper.edit(text(f.name(),100), f.capacity(), text(f.location(),160), f.description(), id);
+        cache.invalidateAfterCommit();
         return new Ack(true);
     }
 
@@ -54,6 +60,7 @@ public class ScheduleServiceImpl implements ScheduleService {
     public Ack enable(long id, ScheduleFlagDTO f, User principal) {
         permissions.scope(principal, id);
         mapper.enable(f.enabled(), id);
+        cache.invalidateAfterCommit();
         return new Ack(true);
     }
 

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="edu.campus.venue.mapper.ExportMapper">
+    <select id="authorizedVenues" resultType="long">
+        SELECT venue_id FROM admin_venue WHERE admin_id=#{userId}
+        <if test="venueId != null">AND venue_id=#{venueId}</if>
+    </select>
+    <select id="orders" resultType="edu.campus.venue.vo.ExportRow" resultSetType="FORWARD_ONLY" fetchSize="500">
+        <bind name="admin" value="true"/>
+        SELECT r.id,u.username,r.venue_name,r.resource_code,r.starts_at,r.status,r.created_at,r.reject_reason
+        FROM reservation r JOIN sys_user u ON u.id=r.student_id
+        <include refid="edu.campus.venue.mapper.BookingMapper.filters"/>
+        ORDER BY r.starts_at,r.id
+    </select>
+    <insert id="record">
+        INSERT INTO audit_log(actor_id,venue_id,action_code,object_type,object_id,outcome,trace_id)
+        VALUES(#{userId},#{venueId},'EXPORT','reservation_export',#{trace},'OK',#{trace})
+    </insert>
+</mapper>

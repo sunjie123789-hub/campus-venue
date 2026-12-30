@@ -4,7 +4,7 @@ import {ref,computed,onMounted} from 'vue'
 const me=ref<any>(),admin=computed(()=>me.value?.role==='ADMIN')
 const menu=computed(()=>admin.value?['预约审核','时段管理','场馆管理','数据统计','操作日志','公告管理','节假日',...(me.value.grants.includes('POLICY_EDIT')?['预约规则']:[]),...(me.value.grants.includes('STUDENT_MANAGE')?['学生管理']:[])]:['场馆预约','我的预约','站内消息','预约助手'])
 const tab=ref(''),login=ref({username:'',password:'',studentNo:'',code:''}),register=ref(false),tip=ref(''),busy=ref(false),fold=ref(false)
-const venues=ref<any[]>([]),slots=ref<any[]>([]),rows=ref<any[]>([]),chosen=ref<any>(),venue=ref(''),hour=ref(14),keyword=ref(''),purpose=ref(''),query=ref(''),filter=ref(''),page=ref(1),total=ref(0),dateFilter=ref(''),vf=ref('')
+const venues=ref<any[]>([]),slots=ref<any[]>([]),rows=ref<any[]>([]),chosen=ref<any>(),venue=ref(''),hour=ref(14),keyword=ref(''),purpose=ref(''),query=ref(''),filter=ref(''),page=ref(1),total=ref(0),dateFilter=ref(''),endFilter=ref(''),vf=ref('')
 const status:any={PENDING:'待审核',APPROVED:'审核通过',REJECTED:'审核驳回',CANCELLED:'已取消'}
 const day=(i:number)=>new Date(Date.now()+28800000+86400000*i).toISOString().slice(0,10)
 const policy=ref<any>({windowDays:7}),draft=ref<any>({})
@@ -80,11 +80,30 @@ async function calendar(){
  if(venue.value)slots.value=await api((admin.value?'/admin':'')+'/venues/'+venue.value+'/slots?date='+date.value)
  if(!hours.value.includes(hour.value))hour.value=hours.value[0]
 }
-async function orderList(){
- let q=new URLSearchParams({page:String(page.value),size:'10'})
+function reservationFilters(){
+ const q=new URLSearchParams()
  if(filter.value)q.set('status',filter.value)
  if(vf.value)q.set('venueId',vf.value)
- if(dateFilter.value){q.set('from',dateFilter.value);q.set('to',dateFilter.value)}
+ if(dateFilter.value)q.set('from',dateFilter.value)
+ if(endFilter.value)q.set('to',endFilter.value)
+ if(dateFilter.value&&endFilter.value&&dateFilter.value>endFilter.value)throw Error('开始日期不能晚于结束日期')
+ return q
+}
+async function exportOrders(){
+ const response=await fetch('/api/admin/export?'+reservationFilters())
+ if(!response.ok){
+  if(response.status===401){me.value=null;csrf=''}
+  throw Error((await response.json().catch(()=>({}))).message||'导出失败，请稍后重试')
+ }
+ const url=URL.createObjectURL(await response.blob())
+ const link=document.createElement('a')
+ link.href=url;link.download='预约记录-'+day(0)+'.xlsx'
+ document.body.appendChild(link);link.click();link.remove()
+ setTimeout(()=>URL.revokeObjectURL(url),30000)
+}
+async function orderList(){
+ const q=reservationFilters()
+ q.set('page',String(page.value));q.set('size','10')
  let data=await api((admin.value?'/admin':'/me')+'/reservations?'+q);rows.value=data.items;total.value=data.total
 }
 const audit=ref({venueId:'',actorId:'',action:'',from:'',to:''})
@@ -96,7 +115,7 @@ async function loadAudit(next=1,query=new URLSearchParams(Object.entries(audit.v
  auditQuery.value=query
 }
 async function go(t:string){
- tab.value=t;rows.value=[];page.value=1;filter.value='';dateFilter.value='';vf.value='';keyword.value='';chosen.value=null;purpose.value='';key=''
+ tab.value=t;rows.value=[];page.value=1;filter.value='';dateFilter.value='';endFilter.value='';vf.value='';keyword.value='';chosen.value=null;purpose.value='';key=''
  policy.value=await api('/booking-policy')
  if(!dates.value.includes(date.value))date.value=dates.value[0]
  await loadVenues()
@@ -197,12 +216,14 @@ onMounted(()=>run(async()=>{try{me.value=await api('/me')}catch{return}await go(
 <section v-if="admin"><h3>检修管理</h3><p>点击空闲位置填写原因并锁定。点击检修中的位置可解锁。已有预约需先处理。</p></section>
 <section v-else><h3>本次预约</h3><div class="ticket">{{date}}<h2>{{time(hour||0)}}</h2>{{current?.name}}　{{chosen?.code||'请选择位置'}}</div>
 <textarea v-model="purpose" maxlength="200" rows="4" placeholder="填写预约用途，勿含个人信息"></textarea>
-<button class="primary" :disabled="!chosen||busy" @click="run(submit)">提交预约</button><p>提交后等待审核。审核通过后最晚可提前 30 分钟取消。</p></section></div>
+<button class="primary" :disabled="!chosen||busy" @click="run(submit)">提交预约</button><p>提交后等待审核。审核通过后须至少提前 {{policy.cancelMinutes}} 分钟取消。</p></section></div>
 </template>
 <template v-else-if="isOrder">
 <section class="tools"><select v-model="filter"><option value="">全部状态</option><option v-for="(t,k) in status" :value="k">{{t}}</option></select>
 <select v-model="vf"><option value="">全部场馆</option><option v-for="v in venues" :value="v.id">{{v.name}}</option></select>
-<input v-model="dateFilter" type="date"><button @click="page=1;run(orderList)">筛选</button><button @click="run(()=>go(tab))">重置</button></section>
+<label>从 <input v-model="dateFilter" type="date" :max="endFilter"></label>
+<label>至 <input v-model="endFilter" type="date" :min="dateFilter"></label>
+<button v-if="admin" :disabled="busy" class="primary" @click="run(exportOrders)">导出全部匹配记录 (.xlsx)</button><button @click="page=1;run(orderList)">筛选</button><button @click="run(()=>go(tab))">重置</button></section>
 <section v-for="o in rows" :key="o.id"><div class="tools"><b>{{o.venueName}} · {{o.resourceCode}}</b>{{label(o.startsAt)}}<em>{{status[o.status]}}</em></div>
 <p>#{{o.id}}　{{admin?o.fullName+' · '+o.studentNo+'　':''}}{{o.purpose}}</p>
 <p v-if="admin&&o.status==='PENDING'"><strong :style="{color:o.moderation==='MANUAL'?'#98450d':'#11634e'}">{{o.moderation==='MANUAL'?'用途需人工复核':'用途初筛通过，仍需审批'}}</strong></p><p v-if="o.rejectReason||o.cancelReason">{{o.rejectReason||o.cancelReason}}</p>
@@ -257,7 +278,7 @@ onMounted(()=>run(async()=>{try{me.value=await api('/me')}catch{return}await go(
 <form @submit.prevent="run(()=>loadAudit())">
 <select aria-label="日志场馆" v-model="audit.venueId"><option value="">全部授权场馆</option><option v-for="v in venues" :key="v.id" :value="v.id">{{v.name}}</option></select>
 <input v-model.trim="audit.actorId" placeholder="操作人编号" pattern="[1-9][0-9]{0,18}">
-<select v-model="audit.action" aria-label="操作类型"><option value="">全部操作</option><option value="APPROVED">通过</option><option value="REJECTED">驳回</option><option value="CANCEL">学生取消</option><option value="ADMIN_CANCEL">管理员取消</option></select>
+<select v-model="audit.action" aria-label="操作类型"><option value="">全部操作</option><option value="APPROVED">通过</option><option value="REJECTED">驳回</option><option value="CANCEL">学生取消</option><option value="ADMIN_CANCEL">管理员取消</option><option value="EXPORT">导出记录</option></select>
 <label>从 <input type="date" v-model="audit.from"></label>
 <label>至 <input type="date" v-model="audit.to"></label>
 <button type="submit">查询</button>
@@ -265,7 +286,7 @@ onMounted(()=>run(async()=>{try{me.value=await api('/me')}catch{return}await go(
 <p v-if="!auditPage.items.length">没有符合条件的操作记录</p>
 <article v-for="x in auditPage.items" :key="x.id">
 <h4>{{x.createdAt.slice(0,19).replace('T',' ')}} · {{venues.find(v=>v.id===x.venueId)?.name || x.venueId}}</h4>
-操作人 {{x.actorId || '系统'}} · {{({APPROVED:'通过',REJECTED:'驳回',CANCEL:'学生取消',ADMIN_CANCEL:'管理员取消'} as Record<string,string>)[x.action] || x.action}} · 预约 #{{x.objectId}} · {{x.outcome}}
+操作人 {{x.actorId || '系统'}} · {{({APPROVED:'通过',REJECTED:'驳回',CANCEL:'学生取消',ADMIN_CANCEL:'管理员取消',EXPORT:'导出记录'} as Record<string,string>)[x.action] || x.action}} · {{x.action==='EXPORT'?'场馆 #'+x.venueId:'预约 #'+x.objectId}} · {{x.outcome}}
 <details><summary>追踪编号</summary>{{x.traceId}}</details>
 </article>
 <button :disabled="auditPage.page===1" @click="run(()=>loadAudit(auditPage.page-1,auditQuery))">上一页</button>
